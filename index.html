@@ -1,0 +1,136 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no">
+<meta name="theme-color" content="#0f172a">
+<title>DOODLE ARMY: MINI MILITIA WEB</title>
+<link rel="stylesheet" href="css/style.css">
+<script src="vendor/peerjs.min.js"></script>
+<script>if(typeof Peer==="undefined"){document.write('<script src="https://unpkg.com/peerjs@1.5.4/dist/peerjs.min.js"><\/script>');}</script>
+</head>
+<body>
+<canvas id="game"></canvas>
+
+<!-- ÉCRAN DE CHARGEMENT -->
+<div id="loading">
+  <div class="load-logo">🎖️ DOODLE ARMY</div>
+  <div class="load-bar"><div id="load-fill"></div></div>
+  <div id="load-text">Chargement de l'arsenal…</div>
+</div>
+
+<!-- HUD -->
+<div id="hud" style="display:none">
+  <div id="hud-top">
+    <span id="hud-mode">FFA</span> <span id="hud-time">300s</span> <span id="hud-team"></span> <span id="hud-wave"></span>
+  </div>
+  <div id="hud-left">
+    <div class="bar-label">❤️ <span id="hud-hp">100 / 100</span></div>
+    <div class="bar"><div id="hp-bar"></div></div>
+    <div class="bar-label">🔥 Carburant <span id="hud-fuel">100%</span></div>
+    <div class="bar fuel"><div id="fuel-bar"></div></div>
+    <div id="hud-weapon">M4A1</div>
+    <div id="hud-ammo">30 / 30</div>
+    <div id="hud-streak"></div>
+  </div>
+  <div id="hud-right">
+    <div>💀 <span id="hud-kills">0</span> — ☠️ <span id="hud-deaths">0</span> — ⭐ <span id="hud-score">0</span></div>
+    <button id="btn-emote" class="btn small">😂 Taunt [T]</button>
+    <button id="btn-quit" class="btn small">🏳️ Quitter</button>
+  </div>
+  <div id="chat-box"><div id="chat-log"></div><div class="row"><input id="chat-input" placeholder="Chat rapide…" maxlength="80"><button id="btn-chat" class="btn small">Envoyer</button></div></div>
+  <table id="scoreboard"><thead><tr><th>Joueur</th><th>Équipe</th><th>K</th><th>D</th><th>Score</th><th>HP</th></tr></thead><tbody id="score-rows"></tbody></table>
+  <div id="touch-controls">
+    <button class="tbtn" data-action="grenade">💣<br><small>Grenade</small></button>
+    <button class="tbtn" data-action="melee">🔪<br><small>Mêlée</small></button>
+    <button class="tbtn" data-action="swap">🔄<br><small>Main</small></button>
+    <button class="tbtn" data-action="reload">🔁<br><small>Rech.</small></button>
+  </div>
+  <div id="emote-wheel" class="wheel"></div>
+</div>
+
+<div id="toast"></div>
+
+<!-- MENU PRINCIPAL -->
+<div id="menu" class="screen">
+  <h1 class="logo">🎖️ DOODLE ARMY<br><span>MINI MILITIA WEB</span></h1>
+  <p class="tagline">Jetpack • 12 armes • Bots IA • Multijoueur P2P • 60/120 FPS</p>
+  <div class="menu-btns">
+    <button class="btn big" data-show="lobby">▶ JOUER</button>
+    <button class="btn" data-show="custom">🎨 Personnalisation</button>
+    <button class="btn" data-show="settings">⚙️ Réglages</button>
+    <button class="btn" data-show="howto">❓ Comment jouer</button>
+  </div>
+  <div id="menu-stats"></div>
+  <p class="foot">ZQSD/WASD + Souris • Espace = jetpack • T = taunts • Échap = menu</p>
+</div>
+
+<!-- PERSONNALISATION -->
+<div id="custom" class="screen" style="display:none">
+  <h2>🎨 Studio du Soldat</h2>
+  <div id="custom-preview"></div>
+  <h3>Combinaison</h3><div id="opt-suit" class="row"></div>
+  <h3>Couvre-chef</h3><div id="opt-hat" class="row"></div>
+  <h3>Flammes du jetpack</h3><div id="opt-flame" class="row"></div>
+  <h3>Grade affiché</h3><div id="opt-rank" class="row"></div>
+  <label><input type="checkbox" id="opt-beard"> Barbe</label>
+  <label><input type="checkbox" id="opt-glasses"> Lunettes</label>
+  <button class="btn" data-show="menu">⬅ Retour</button>
+</div>
+
+<!-- RÉGLAGES -->
+<div id="settings" class="screen" style="display:none">
+  <h2>⚙️ Réglages</h2>
+  <label>Volume <input type="range" id="set-vol" min="0" max="1" step="0.05"></label>
+  <label>Sensibilité souris <input type="range" id="set-sens" min="0.3" max="3" step="0.1"></label>
+  <label>Graphismes <select id="set-quality"><option value="high">Haute</option><option value="low">Basse (particules réduites)</option></select></label>
+  <label><input type="checkbox" id="set-gore"> Ragdoll &amp; gore cartoon</label>
+  <h3>⌨️ Touches (cliquez pour changer)</h3>
+  <div id="key-binds" class="row"></div>
+  <div class="keys">
+    <h3>Commandes</h3>
+    <p>Bouger/voler • Espace : jetpack • Souris : visée 360° • Clic gauche : tirer • Clic droit : grenade (maintenir = cuire) • R : recharger • E : ramasser/réanimer • F : machette / bouclier • Q : changer de main • Shift : zoom lunette • T : taunts</p>
+    <p>🎮 Manette : sticks + vibrations • 👥 Split-screen : J2 = flèches + Numpad0 tirer / Numpad1 mêlée / Numpad2 recharger / Numpad3 changer d'arme</p>
+  </div>
+  <button class="btn" data-show="menu">⬅ Retour</button>
+</div>
+
+<!-- LOBBY -->
+<div id="lobby" class="screen" style="display:none">
+  <h2>🌐 Salon de Guerre</h2>
+  <label>Pseudo <input id="lb-name" value="Vous" maxlength="14"></label>
+  <h3>Carte</h3><div id="lb-map" class="row"></div>
+  <h3>Mode de jeu</h3><div id="lb-mode" class="row"></div>
+  <label>Bots (0-11) <input type="range" id="lb-bots" min="0" max="11" value="5"> <span id="lb-bots-val">5</span></label>
+  <label>Difficulté bots <select id="lb-diff"><option value="0">Recrue</option><option value="1" selected>Soldat</option><option value="2">Vétéran</option><option value="3">Terminator</option></select></label>
+  <label><input type="checkbox" id="lb-split"> Split-screen 2 joueurs (même PC)</label>
+  <button id="btn-play" class="btn big">🚀 LANCER LA BATAILLE</button>
+  <h3>Multijoueur en ligne (WebRTC P2P)</h3>
+  <div class="row"><button id="btn-host" class="btn">Créer un salon</button><input id="join-code" placeholder="MILITIA-4829" maxlength="16"><button id="btn-join" class="btn">Rejoindre</button></div>
+  <div class="row"><button id="btn-copy" class="btn small">🔗 Copier le lien d'invitation</button><button id="btn-bots-online" class="btn small">🤖 Remplir avec des bots</button></div>
+  <p id="room-info"></p>
+  <div id="lobby-chat"><div id="lobby-log"></div><div class="row"><input id="lobby-input" placeholder="Message au salon…" maxlength="80"><button id="btn-lobby-chat" class="btn small">Envoyer</button></div></div>
+  <button class="btn" data-show="menu">⬅ Retour</button>
+</div>
+
+<!-- AIDE -->
+<div id="howto" class="screen" style="display:none">
+  <h2>❓ Comment jouer</h2>
+  <p>🎯 Objectif : éliminez vos adversaires, capturez le drapeau, tenez la colline ou survivez aux vagues.</p>
+  <p>🚀 Volez avec Espace, dash en double-tap directionnel (25% de carburant), ramassez les armes jaunes, évitez la lave et les barils rouges. Le Spas-12 et le RPG vous propulsent : utilisez le Rocket Jumping !</p>
+  <p>🔫 12 armes : Deagle, Uzi, Taser, M4, Spas-12, Barrett, Lance-flamme, Minigun, RPG, Ripper, Grenades (Frag/EMP/Gaz), Bouclier. Les armes légères se portent en double (Q pour changer de main).</p>
+  <p>🤝 En Team Deathmatch, un coéquipier à terre peut être réanimé (restez près de lui 1,2 s, E pour les joueurs).</p>
+  <button class="btn" data-show="menu">⬅ Retour</button>
+</div>
+
+<!-- FIN DE PARTIE -->
+<div id="end" class="screen" style="display:none">
+  <h2 id="end-title">🏆 FIN DE PARTIE</h2>
+  <p id="end-stats"></p>
+  <table id="end-table"><thead><tr><th>Joueur (MVP ⭐)</th><th>K</th><th>D</th><th>Score</th><th>Série</th></tr></thead><tbody id="end-rows"></tbody></table>
+  <div class="row"><button id="btn-replay" class="btn big">🔄 Rejouer</button><button id="btn-back-menu" class="btn">Menu</button></div>
+</div>
+
+<script type="module" src="js/main.js"></script>
+</body>
+</html>
