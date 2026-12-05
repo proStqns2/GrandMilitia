@@ -11,6 +11,20 @@ python3 -m http.server 8000
 
 Déployable tel quel sur Vercel / Netlify / GitHub Pages (site statique). PeerJS est vendored dans `vendor/` (fallback CDN automatique).
 
+## 📸 Captures
+
+| OUTPOST | VOLCANO LAB |
+|---|---|
+| ![outpost](docs/screenshots/outpost.jpg) | ![volcano](docs/screenshots/volcano.jpg) |
+
+| CATACOMBS (éclairage dynamique) | Split-screen 2 joueurs |
+|---|---|
+| ![catacombs](docs/screenshots/catacombs.jpg) | ![split](docs/screenshots/split-screen.jpg) |
+
+![ctf](docs/screenshots/capture-drapeau.jpg)
+
+> Captures rendues par le moteur (canvas seul) : le HUD, les menus et la roue d'emotes sont en HTML/CSS par-dessus.
+
 ## 🎮 Contrôles
 
 | Action | PC | Manette | Mobile |
@@ -66,5 +80,5 @@ vendor/peerjs.min.js
 
 - 20 combinaisons carte × mode simulées (18 000 frames) sans exception ni NaN.
 - Parcours DOM complet (jsdom) : chargement, menus, personnalisation, remap, lobby, partie, emotes, chat, fin de partie, rejouer, tactile.
-- Rendu hors-ligne de frames réelles (canvas) pour valider HUD en jeu, split-screen et éclairage.
+- Rendu hors-ligne de frames réelles (canvas) pour valider le jeu, le split-screen et l'éclairage — voir `docs/screenshots/`.
 - Équilibrage mesuré : K/D ~1 vs Vétéran, avantage net vs Recrue.
