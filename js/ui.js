@@ -20,10 +20,13 @@ export class UIManager {
     set("hud-mode",g.mode.toUpperCase()+" — "+g.map.name); set("hud-time",Math.max(0,Math.ceil(g.timeLimit-g.elapsed))+"s");
     set("hud-wave",g.mode==="survival"?("Vague "+g.wave+" — "+g.enemies.filter(e=>e.alive).length+" ennemis"):"");
     set("hud-team",g.mode==="tdm"?(`🔵 ${g.teamScore[1]} — ${g.teamScore[2]} 🔴`):g.mode==="ctf"?(`🚩 ${g.teamScore[1]} — ${g.teamScore[2]}`):g.mode==="koth"?(`👑 ${Math.round(g.kothScore[1])} — ${Math.round(g.kothScore[2])}`):"");
+    // chat (immédiat à chaque nouveau message)
+    if(this._chatN!==this.chat.length){ this._chatN=this.chat.length; const chat=document.getElementById("chat-log"); if(chat) chat.innerHTML=this.chat.slice(-6).map(c=>`<div><b>${c.from}:</b> ${c.msg}</div>`).join(""); }
+    // tableaux rafraîchis 3x/s (les valeurs critiques restent à 60 fps)
+    const now=(typeof performance!=="undefined"?performance.now():Date.now());
+    if(now-(this._tbl||0)<320) return; this._tbl=now;
     // scoreboard live
     const tb=document.getElementById("score-rows"); if(tb){ const sorted=[...g.players].sort((a,b)=>b.kills-a.kills); tb.innerHTML=sorted.map(pl=>`<tr class="${pl.isLocal?"me":""}"><td>${pl.name}${pl.isLocal?" (Vous)":""}</td><td>${pl.team===1?"🔵":pl.team===2?"🔴":"—"}</td><td>${pl.kills}</td><td>${pl.deaths}</td><td>${pl.score}</td><td>${pl.hp>0?Math.round(pl.hp):"💀"}</td></tr>`).join(""); }
-    // chat
-    const chat=document.getElementById("chat-log"); if(chat) chat.innerHTML=this.chat.slice(-6).map(c=>`<div><b>${c.from}:</b> ${c.msg}</div>`).join("");
   }
   showEnd(sorted,mvp,g){ document.getElementById("hud").style.display="none"; const el=document.getElementById("end"); el.style.display="block";
     const p=g.local; const xpGain=120+p.kills*35+p.score/5+(mvp===p?220:0)+(g.mode==="survival"?g.wave*40:0); const r=this.addXP(Math.round(xpGain));
